@@ -1,0 +1,20 @@
+{# Insurance form. Changing the answer redraws #insurer-section through HTMX; it also works as an ordinary form. #}
+<form id="insurance-form" method="post" action="{{ action }}" novalidate>
+  {% csrf_token %}
+  <div class="grid gap-6 px-5 py-6 sm:px-7">
+    {% include "components/error_summary.html" %}
+    {% include "components/form_field.html" with field=form.status columns=True %}
+    <div id="insurer-section">
+    {% if form.shows_insurer %}
+    {% include "components/form_field.html" with field=form.insurer %}
+    {% else %}
+    <p class="flex flex-wrap items-center gap-3 text-sm text-muted">
+      <span>La aseguradora se pide solo si la respuesta es «Sí».</span>
+      <button type="submit" name="refresh" value="1" class="btn">Actualizar</button>
+    </p>
+    {% endif %}
+    </div>
+    {% include "components/form_field.html" with field=form.notes %}
+  </div>
+  {% include "inspections/_step_actions.html" %}
+</form>

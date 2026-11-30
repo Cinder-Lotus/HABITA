@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{# Single centered message: error pages and other screens without navigation. #}
+{% block body %}
+<main id="contenido" tabindex="-1" class="grid min-h-screen place-items-center px-5 py-10">
+  <div class="card w-full max-w-lg p-7 sm:p-9">
+    <a href="{% url 'core:home' %}" class="inline-block rounded-lg text-ink" aria-label="Habita, ir al inicio">
+      {% include "components/logo.html" %}
+    </a>
+    <p class="eyebrow mt-8 text-muted">{% block message_code %}{% endblock %}</p>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight text-ink">{% block message_title %}{% endblock %}</h1>
+    <p class="mt-3 text-muted">{% block message_text %}{% endblock %}</p>
+    <p class="mt-7">
+      <a href="{% url 'core:home' %}" class="btn btn-primary">Volver al inicio</a>
+    </p>
+  </div>
+</main>
+{% endblock %}

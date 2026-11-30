@@ -1,0 +1,13 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Mis reportes{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow text-brand">Inspecciones</p>
+    <h1 class="mt-1 text-3xl font-semibold tracking-tight text-ink">Mis reportes</h1>
+    <p class="mt-2 max-w-2xl text-muted">Tus inspecciones, presentadas y en borrador. Las presentadas muestran la vivienda tal como quedó registrada.</p>
+  </div>
+  {% if can_write %}<a href="{% url 'inspections:create' %}" class="btn btn-primary">Nueva inspección</a>{% endif %}
+</div>
+{% include "inspections/_listing.html" with detail_url_name="inspections:detail" %}
+{% endblock %}

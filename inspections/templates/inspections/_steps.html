@@ -1,0 +1,14 @@
+{# Step indicator: the current step is announced with aria-current="step" (SPEC-E2, section 12). #}
+<nav aria-label="Pasos de la inspección" class="card p-2 lg:p-3">
+  <ol class="grid grid-cols-6 gap-1 lg:grid-cols-1">
+    {% for step in steps %}
+    <li{% if step.current %} aria-current="step"{% endif %}>
+      {% if step.url and not step.current %}<a href="{{ step.url }}" class="step{% if step.completed %} step-done{% endif %}">{% else %}<span class="step{% if step.current %} step-current{% elif step.completed %} step-done{% endif %}">{% endif %}
+        <span class="step-number" aria-hidden="true">{% if step.completed and not step.current %}✓{% else %}{{ step.number }}{% endif %}</span>
+        <span class="sr-only lg:not-sr-only">{{ step.number }}. {{ step.title }}</span>
+        <span class="sr-only">{% if step.current %}, paso actual{% elif step.completed %}, completado{% else %}, pendiente{% endif %}</span>
+      {% if step.url and not step.current %}</a>{% else %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>

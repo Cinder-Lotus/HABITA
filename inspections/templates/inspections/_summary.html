@@ -1,0 +1,47 @@
+{% comment %} Stored data of an inspection, read-only (review and read-only view).
+   A submitted inspection shows its housing snapshot (section 6.2); findings use its own catalog version (section 5.5). {% endcomment %}
+<section class="rounded-lg border border-line p-5 sm:p-6" aria-labelledby="resumen-vivienda">
+  <h3 id="resumen-vivienda" class="text-lg font-semibold text-ink">Vivienda</h3>
+  <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+    <dt class="text-sm font-semibold text-muted">Dirección</dt><dd class="wrap-anywhere text-ink">{{ housing.address }}</dd>
+    <dt class="text-sm font-semibold text-muted">Barrio</dt><dd class="wrap-anywhere text-ink">{{ housing.neighborhood }}</dd>
+    <dt class="text-sm font-semibold text-muted">Comuna</dt><dd class="text-ink">{{ housing.commune }}</dd>
+    <dt class="text-sm font-semibold text-muted">Tipo de vivienda</dt><dd class="text-ink">{{ housing.housing_type_label }}</dd>
+    <dt class="text-sm font-semibold text-muted">Número de pisos</dt><dd class="text-ink">{{ housing.floors }}</dd>
+    <dt class="text-sm font-semibold text-muted">Responsable</dt><dd class="wrap-anywhere text-ink">{{ responsible }}</dd>
+    <dt class="text-sm font-semibold text-muted">Fecha de la inspección</dt><dd class="text-ink">{{ inspection.inspection_date|date:"j \d\e F \d\e Y"|lower }}</dd>
+  </dl>
+</section>
+
+<section class="rounded-lg border border-line p-5 sm:p-6" aria-labelledby="resumen-elementos">
+  <h3 id="resumen-elementos" class="text-lg font-semibold text-ink">Elementos</h3>
+  <p class="mt-1 text-sm text-muted">Catálogo {{ inspection.catalog_version }} (provisional y orientativo).</p>
+  <div class="mt-4">{% include "inspections/_element_list.html" with editable=False %}</div>
+</section>
+
+<section class="rounded-lg border border-line p-5 sm:p-6" aria-labelledby="resumen-seguro">
+  <h3 id="resumen-seguro" class="text-lg font-semibold text-ink">Seguro</h3>
+  {% if insurance %}
+  <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+    <dt class="text-sm font-semibold text-muted">¿Tiene seguro?</dt><dd class="text-ink">{{ insurance_label }}</dd>
+    {% if insurance.insurer %}<dt class="text-sm font-semibold text-muted">Aseguradora</dt><dd class="wrap-anywhere text-ink">{{ insurance.insurer }}</dd>{% endif %}
+    {% if insurance.notes %}<dt class="text-sm font-semibold text-muted">Notas</dt><dd class="whitespace-pre-line wrap-anywhere text-ink">{{ insurance.notes }}</dd>{% endif %}
+  </dl>
+  {% else %}
+  <p class="mt-2 text-muted">Sin registrar.</p>
+  {% endif %}
+</section>
+
+<section class="rounded-lg border border-line p-5 sm:p-6" aria-labelledby="resumen-habitabilidad">
+  <h3 id="resumen-habitabilidad" class="text-lg font-semibold text-ink">Habitabilidad</h3>
+  <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+    <dt class="text-sm font-semibold text-muted">Veredicto</dt><dd class="font-semibold text-ink">{{ verdict_label|default:"Sin decidir" }}</dd>
+    <dt class="text-sm font-semibold text-muted">Observaciones</dt><dd class="whitespace-pre-line wrap-anywhere text-ink">{{ inspection.observations|default:"Sin escribir" }}</dd>
+    <dt class="text-sm font-semibold text-muted">Recomendaciones</dt><dd class="whitespace-pre-line wrap-anywhere text-ink">{{ inspection.recommendations|default:"Sin escribir" }}</dd>
+    {% if inspection.no_damage_justification %}<dt class="text-sm font-semibold text-muted">Justificación de ausencia de daños</dt><dd class="whitespace-pre-line wrap-anywhere text-ink">{{ inspection.no_damage_justification }}</dd>{% endif %}
+  </dl>
+</section>
+
+{% if inspection.status == "submitted" %}
+<p class="text-sm text-muted">Formulario {{ inspection.form_version }} · Catálogo {{ inspection.catalog_version }} · Registro inmutable: no se puede modificar ni borrar desde la plataforma.</p>
+{% endif %}

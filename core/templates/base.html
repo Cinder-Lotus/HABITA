@@ -1,0 +1,17 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "selfRequestsOnly": true}'>
+  <title>{% block title %}Inicio{% endblock %} · Habita</title>
+  <link rel="stylesheet" href="{% static 'core/css/app.css' %}">
+  <script src="{% static 'core/vendor/htmx-2.0.11.min.js' %}" defer></script>
+  <script src="{% static 'core/js/navigation.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-paper focus:px-4 focus:py-3 focus:font-semibold focus:text-ink">Saltar al contenido</a>
+  {% block body %}{% endblock %}
+</body>
+</html>

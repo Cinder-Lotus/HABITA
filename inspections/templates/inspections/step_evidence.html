@@ -1,0 +1,23 @@
+{% extends "inspections/step_base.html" %}
+{% load static %}
+{% block scripts %}<script src="{% static 'inspections/js/evidence.js' %}" defer></script>{% endblock %}
+{% block step_title %}Evidencias{% endblock %}
+{% block step_intro %}<p class="mt-1 text-sm text-muted">Fotos y videos de cada elemento evaluado. Adjuntarlos es opcional, pero debes confirmar este paso.</p>{% endblock %}
+{% block step %}
+<div class="grid gap-5 px-5 py-6 sm:px-7">
+  <div class="notice" role="note">
+    <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <p id="aviso-privacidad">Las fotos y videos pueden contener datos personales y metadatos, como la ubicación GPS o el dispositivo. Se guardan sin modificar y solo los ven las personas autorizadas. Evita fotografiar personas o documentos que no sean necesarios.</p>
+  </div>
+  <p class="text-sm text-muted">Fotos JPEG, PNG o WebP; videos MP4 (H.264) de hasta 60 s. Los videos HEVC («alta eficiencia») o MOV, habituales en iPhone, no se admiten. Hasta 10 archivos por envío y 10 evidencias por elemento.</p>
+  {% for section in sections %}
+  {% include "inspections/_evidence_element.html" with editable=True %}
+  {% empty %}
+  <p class="rounded-lg border border-dashed border-field-line px-4 py-6 text-center text-muted">No hay elementos evaluados, así que no hay a qué adjuntar evidencias. Puedes continuar.</p>
+  {% endfor %}
+</div>
+<form method="post" action="{% url 'inspections:evidence' inspection.pk %}" data-evidence-continue>
+  {% csrf_token %}
+  {% include "inspections/_step_actions.html" with label="Continuar al paso 4" %}
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{# A saved evidence item, served privately (SPEC-E3, sections 12 and 15). Expects inspection and item. #}
+{% if item.is_video %}
+<video class="w-full rounded bg-ink" controls preload="metadata" src="{% url 'inspections:evidence_preview' inspection.pk item.evidence.pk %}" aria-label="{{ item.alt }}" data-evidence-video></video>
+<p class="text-sm text-muted" hidden data-playback-error>No se pudo reproducir el video en este navegador; puedes descargarlo.</p>
+{% else %}
+<img class="w-full rounded border border-line object-contain" loading="lazy" src="{% url 'inspections:evidence_preview' inspection.pk item.evidence.pk %}" alt="{{ item.alt }}">
+{% endif %}
+<p class="wrap-anywhere text-sm text-muted">{{ item.name }}</p>

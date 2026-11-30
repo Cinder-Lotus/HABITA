@@ -1,0 +1,4 @@
+{% extends "inspections/step_base.html" %}
+{% block step_title %}{% if element %}Editar elemento{% else %}Añadir elemento{% endif %}{% endblock %}
+{% block step_intro %}{% include "inspections/_catalog_notice.html" %}{% endblock %}
+{% block step %}{% include "inspections/_element_form.html" %}{% endblock %}

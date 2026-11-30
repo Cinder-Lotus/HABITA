@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block body %}
+<main id="contenido" tabindex="-1" class="grid min-h-screen place-items-center px-5 py-10">
+  <div class="card w-full max-w-md p-7 sm:p-9">
+    <span class="inline-block text-ink">{% include "components/logo.html" %}</span>
+    <h1 class="mt-8 text-2xl font-semibold tracking-tight text-ink">Iniciar sesión</h1>
+    <p class="mt-2 text-muted">Ingresa con tu cuenta individual de la UGR.</p>
+
+    {% if form.non_field_errors %}
+    <div class="notice mt-6 border-danger text-danger" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="mt-6 grid gap-5" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="mt-1.5 text-sm text-danger" id="{{ field.auto_id }}_error">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary w-full">Ingresar</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

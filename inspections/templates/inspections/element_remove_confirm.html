@@ -1,0 +1,17 @@
+{% extends "inspections/step_base.html" %}
+{# Removing an element with evidence without JavaScript, or after a stale confirmation (SPEC-E3, section 9.5). #}
+{% block step_title %}Quitar un elemento con evidencias{% endblock %}
+{% block step %}
+<form method="post" action="{% url 'inspections:element_remove' inspection.pk element.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="confirm_evidence_removal" value="{{ evidence_count }}">
+  <div class="grid gap-3 px-5 py-6 sm:px-7">
+    <p class="notice notice-warning" role="alert">{{ message }}</p>
+    <p class="text-ink">Se quitarán «{{ type_label }} · {{ element.location }}», sus hallazgos y sus {{ evidence_count }} evidencias. Los archivos se borrarán y no se puede deshacer.</p>
+  </div>
+  <div class="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <a href="{% url 'inspections:elements' inspection.pk %}" class="btn">Cancelar</a>
+    <button type="submit" class="btn btn-danger">Quitar el elemento y sus {{ evidence_count }} evidencias</button>
+  </div>
+</form>
+{% endblock %}

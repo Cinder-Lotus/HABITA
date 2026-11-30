@@ -1,0 +1,6 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Consulta de inspecciones{% endblock %}
+{% block content %}
+{% include "inspections/_admin_header.html" with title="Inspecciones presentadas" intro="Todas las inspecciones presentadas, de todos los funcionarios. Los borradores no se muestran." %}
+{% include "inspections/_listing.html" with detail_url_name="inspections:admin_detail" %}
+{% endblock %}

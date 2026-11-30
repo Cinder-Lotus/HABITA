@@ -1,0 +1,8 @@
+{# Footer of a step form: what saving means, and the primary action. #}
+<div class="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+  <p class="text-sm text-muted">Se guarda al pulsar «{{ label|default:"Guardar y continuar" }}». Lo que no guardes se pierde si la sesión caduca.</p>
+  <button type="submit" class="btn btn-primary">
+    <span class="when-idle">{{ label|default:"Guardar y continuar" }}</span>
+    <span class="when-busy" role="status">Guardando…</span>
+  </button>
+</div>

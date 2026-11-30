@@ -1,0 +1,13 @@
+{# Header and sub-navigation of the administrative consultation (SPEC-E3, sections 13.4 and 13.5). #}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow text-brand">Consulta administrativa · solo lectura</p>
+    <h1 class="mt-1 text-3xl font-semibold tracking-tight text-ink">{{ title }}</h1>
+    <p class="mt-2 max-w-2xl text-muted">{{ intro }}</p>
+  </div>
+  <nav class="flex flex-wrap gap-2" aria-label="Consulta administrativa">
+    <a href="{% url 'inspections:admin_dashboard' %}" class="btn">Panel</a>
+    <a href="{% url 'inspections:admin_reports' %}" class="btn">Inspecciones</a>
+    <a href="{% url 'inspections:admin_officials' %}" class="btn">Funcionarios</a>
+  </nav>
+</div>

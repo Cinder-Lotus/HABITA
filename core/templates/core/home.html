@@ -1,0 +1,40 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<section class="rounded-xl border border-banner-line bg-banner px-6 py-6 sm:px-7">
+  <p class="eyebrow text-brand">Unidad de Gestión del Riesgo · Cali</p>
+  <h1 class="mt-2 text-3xl font-semibold tracking-tight text-ink">Hola, {{ request.user.first_name }}</h1>
+  <p class="mt-2 max-w-2xl text-body">Plataforma interna para documentar inspecciones de viviendas afectadas por un sismo. Prototipo académico: los registros no tienen validez oficial.</p>
+  {% if app_actions %}
+  <p class="mt-5 flex flex-wrap gap-2">{% for action in app_actions %}<a href="{{ action.url }}" class="btn btn-primary">{{ action.label }}</a>{% endfor %}</p>
+  {% endif %}
+</section>
+
+<section class="mt-6" aria-labelledby="accesos">
+  <h2 id="accesos" class="sr-only">Accesos</h2>
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for item in app_navigation %}
+    <li><a href="{{ item.url }}" class="card block h-full p-5 hover:border-brand">
+      <span class="block text-lg font-semibold text-ink">{{ item.label }}</span>
+      <span class="mt-1 block text-sm text-muted">{{ item.description }}</span>
+    </a></li>
+    {% endfor %}
+    {% if admin_available %}
+    <li><a href="{% url 'admin:index' %}" class="card block h-full p-5 hover:border-brand">
+      <span class="block text-lg font-semibold text-ink">Administración</span>
+      <span class="mt-1 block text-sm text-muted">Cuentas, roles y registro de auditoría.</span>
+    </a></li>
+    {% endif %}
+    <li><a href="{% url 'accounts:profile' %}" class="card block h-full p-5 hover:border-brand">
+      <span class="block text-lg font-semibold text-ink">Mi perfil</span>
+      <span class="mt-1 block text-sm text-muted">Tus datos, tu rol y tu habilitación técnica.</span>
+    </a></li>
+  </ul>
+  {% if not app_navigation and not admin_available %}
+  <div class="notice mt-6" role="note">
+    <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <p>Tu cuenta aún no tiene inspecciones ni accesos adicionales. Si debes inspeccionar, pide la habilitación técnica a la administración.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "inspections/step_base.html" %}
+{% block step_title %}Habitabilidad{% endblock %}
+{% block step_intro %}<p class="mt-1 text-sm text-muted">Tu dictamen técnico. Mientras sea borrador puedes cambiarlo; para presentar se exigen el veredicto, las observaciones y las recomendaciones.</p>{% endblock %}
+{% block step %}
+<form method="post" action="{{ action }}" novalidate>
+  {% csrf_token %}
+  <div class="grid gap-6 px-5 py-6 sm:px-7">
+    {% include "components/error_summary.html" %}
+    {% include "components/form_field.html" with field=form.verdict columns=True %}
+    {% include "components/form_field.html" with field=form.observations %}
+    {% include "components/form_field.html" with field=form.recommendations %}
+    {% if form.no_damage_justification %}
+    {% include "components/form_field.html" with field=form.no_damage_justification %}
+    {% endif %}
+  </div>
+  {% include "inspections/_step_actions.html" %}
+</form>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "layouts/app_shell.html" %}
+{# Layout of the six steps (form 2026.2): draft header, step indicator and the step's card. #}
+{% block title %}{% if inspection %}{{ inspection.code }}{% else %}Nueva inspección{% endif %}{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <p class="eyebrow text-brand">Inspección de vivienda</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{% if inspection %}{{ inspection.code }}{% else %}Nueva inspección{% endif %}</h1>
+    <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+      {% if inspection %}
+      <span class="badge border-warning/40 bg-[#fbf5ea] text-[#6b4a10]">Borrador</span>
+      <span>Guardado por última vez el {{ inspection.updated_at|date:"j \d\e F \d\e Y, H:i"|lower }}</span>
+      {% else %}
+      <span>Nada guardado todavía: el borrador se crea al guardar este paso.</span>
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'inspections:drafts' %}" class="btn">Mis borradores</a>
+</header>
+
+<div class="mt-6 grid gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+  {% include "inspections/_steps.html" %}
+  <section class="card min-w-0" aria-labelledby="titulo-paso">
+    <div class="border-b border-line px-5 py-5 sm:px-7">
+      <p class="eyebrow text-muted">Paso {{ current_step }} de {{ steps|length }}</p>
+      <h2 id="titulo-paso" class="mt-1 text-xl font-semibold text-ink">{% block step_title %}{% endblock %}</h2>
+      {% block step_intro %}{% endblock %}
+    </div>
+    {% block step %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

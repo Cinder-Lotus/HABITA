@@ -1,0 +1,10 @@
+{# Dashboard counts over one authorized set (SPEC-E3, sections 13.1 and 13.5). Expects counts. #}
+<section class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Recuentos">
+  <div class="card p-5"><p class="text-sm text-muted">Presentadas</p><p id="total-presentadas" class="mt-1 text-3xl font-semibold text-ink">{{ counts.submitted }}</p></div>
+  {% for verdict in counts.verdicts %}
+  <div class="card p-5"><p class="text-sm text-muted">{{ verdict.label }}</p><p id="veredicto-{{ verdict.value }}" class="mt-1 text-3xl font-semibold text-ink">{{ verdict.total }}</p></div>
+  {% endfor %}
+  {% if counts.drafts is not None %}
+  <div class="card p-5"><p class="text-sm text-muted">Borradores (aparte)</p><p id="total-borradores" class="mt-1 text-3xl font-semibold text-ink">{{ counts.drafts }}</p></div>
+  {% endif %}
+</section>

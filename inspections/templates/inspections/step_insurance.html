@@ -1,0 +1,4 @@
+{% extends "inspections/step_base.html" %}
+{% block step_title %}Seguro de la vivienda{% endblock %}
+{% block step_intro %}<p class="mt-1 text-sm text-muted">Si la vivienda tiene seguro, indica la aseguradora.</p>{% endblock %}
+{% block step %}{% include "inspections/_insurance_form.html" %}{% endblock %}

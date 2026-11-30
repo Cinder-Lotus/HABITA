@@ -1,0 +1,4 @@
+Django==5.2.19
+psycopg[binary]==3.3.9
+# Image validation for evidence (SPEC-E3, section 7.1; I-1 approved 2026-11-29).
+Pillow==13.0.0

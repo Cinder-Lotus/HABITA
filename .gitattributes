@@ -1,0 +1,2 @@
+# LF in every checkout, so the files match the SHA-256 of MANIFEST.txt on any system.
+* text=auto eol=lf

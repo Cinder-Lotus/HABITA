@@ -1,0 +1,22 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-semibold tracking-tight text-ink">Mi perfil</h1>
+<p class="mt-2 text-muted">Datos de tu cuenta en la plataforma. Para corregirlos, comunícate con la administración.</p>
+
+<section class="card mt-6 max-w-2xl p-6 sm:p-7" aria-labelledby="datos-cuenta">
+  <h2 id="datos-cuenta" class="text-lg font-semibold text-ink">Datos de la cuenta</h2>
+  <dl class="mt-4 grid gap-4 sm:grid-cols-[14rem_1fr]">
+    <dt class="text-sm font-semibold text-muted">Nombre</dt>
+    <dd class="text-ink">{{ request.user.get_full_name }}</dd>
+    <dt class="text-sm font-semibold text-muted">Nombre de usuario</dt>
+    <dd class="text-ink">{{ request.user.username }}</dd>
+    <dt class="text-sm font-semibold text-muted">ID institucional</dt>
+    <dd class="text-ink">{{ request.user.institutional_id }}</dd>
+    <dt class="text-sm font-semibold text-muted">Rol</dt>
+    <dd class="text-ink">{{ request.user.get_role_display }}</dd>
+    <dt class="text-sm font-semibold text-muted">Habilitación para emitir dictámenes</dt>
+    <dd class="text-ink">{% if can_issue_verdicts %}Sí{% else %}No{% endif %}</dd>
+  </dl>
+</section>
+{% endblock %}

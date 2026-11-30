@@ -1,0 +1,16 @@
+{% extends "inspections/step_base.html" %}
+{# Removal confirmation without JavaScript (SPEC-E3, section 15). #}
+{% block step_title %}Quitar una evidencia{% endblock %}
+{% block step %}
+<form method="post" action="{% url 'inspections:evidence_remove' inspection.pk evidence.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="confirmed" value="1">
+  <div class="grid gap-3 px-5 py-6 sm:px-7">
+    <p class="text-ink">¿Quitar la evidencia «{{ name }}» del borrador? Se borrará el archivo y no se puede deshacer.</p>
+  </div>
+  <div class="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <a href="{% url 'inspections:evidence' inspection.pk %}" class="btn">Cancelar</a>
+    <button type="submit" class="btn btn-danger">Quitar la evidencia</button>
+  </div>
+</form>
+{% endblock %}

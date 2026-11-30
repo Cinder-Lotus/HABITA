@@ -1,0 +1,32 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Tablero{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow text-brand">Inspecciones</p>
+    <h1 class="mt-1 text-3xl font-semibold tracking-tight text-ink">Tablero</h1>
+    <p class="mt-2 max-w-2xl text-muted">Tus inspecciones presentadas por veredicto final; los borradores se cuentan aparte.</p>
+  </div>
+  {% if can_write %}<a href="{% url 'inspections:create' %}" class="btn btn-primary">Nueva inspección</a>{% endif %}
+</div>
+{% include "inspections/_counts.html" %}
+
+<section class="card mt-6 p-5 sm:p-6" aria-labelledby="recientes">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="recientes" class="text-lg font-semibold text-ink">Recientes</h2>
+    <a href="{% url 'inspections:reports' %}" class="btn">Ver todos mis reportes</a>
+  </div>
+  {% if recent %}
+  <ul class="mt-4 grid gap-2">
+    {% for row in recent %}
+    <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-4 py-3" data-code="{{ row.inspection.code }}">
+      <span class="min-w-0"><span class="font-semibold text-ink">{{ row.inspection.code }}</span> <span class="wrap-anywhere text-muted">· {{ row.address }} · {{ row.status_label }}{% if row.verdict_label %} · {{ row.verdict_label }}{% endif %}</span></span>
+      <a href="{% url 'inspections:detail' row.inspection.pk %}" class="btn">Ver<span class="sr-only"> {{ row.inspection.code }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-3 text-muted">Aún no tienes inspecciones.</p>
+  {% endif %}
+</section>
+{% endblock %}

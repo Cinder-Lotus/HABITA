@@ -1,0 +1,188 @@
+/*
+ * HABITA stylesheet source. Compiled with the standalone Tailwind CSS CLI
+ * (v4.3.5) into core/static/core/css/app.css. See CLAUDE.md for the command.
+ *
+ * Only the listed sources are scanned for class names.
+ */
+@import "tailwindcss" source(none);
+@source "../../templates";
+@source "../../static/core/js";
+@source "../../../accounts/templates";
+@source "../../../properties/templates";
+@source "../../../inspections/templates";
+@source "../../../inspections/static/inspections/js";
+
+/* Design tokens. Palette taken from docs/references/Prototipo.html; muted
+   tones were darkened or lightened to reach WCAG AA contrast (RNF-02). */
+@theme {
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #183c36;
+  --color-body: #243e36;
+  --color-muted: #5f6e69;
+  --color-brand: #226451;
+  --color-brand-strong: #174b3d;
+  --color-line: #e2e8e3;
+  --color-field-line: #7d8d87; /* form control borders: 3:1 against white (WCAG 1.4.11) */
+  --color-canvas: #f5f7f3;
+  --color-paper: #ffffff;
+  --color-banner: #e8eddf;
+  --color-banner-line: #d3ddc7;
+  --color-notice: #f5f8ef;
+  --color-notice-line: #dce6d7;
+  --color-notice-ink: #4c5c3e;
+  --color-success: #26734e;
+  --color-warning: #956313;
+  --color-danger: #b5463e;
+  --color-sidebar: #173e35;
+  --color-sidebar-ink: #d8e6db;
+  --color-sidebar-muted: #a9c4b3;
+  --color-sidebar-line: #365849;
+  --color-sidebar-active: #24524a;
+  --color-accent: #d8e6b1;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-[0.9375rem] leading-normal text-body antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-[0.6875rem] font-bold uppercase tracking-[0.12em];
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2.5 font-semibold text-ink transition-colors hover:bg-canvas;
+  }
+
+  .btn-primary {
+    @apply border-brand bg-brand text-white hover:border-brand-strong hover:bg-brand-strong;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-paper shadow-[0_8px_30px_rgb(25_59_52_/_0.04)];
+  }
+
+  .notice {
+    @apply flex items-start gap-3 rounded-lg border border-notice-line bg-notice px-4 py-3 text-sm text-notice-ink;
+  }
+
+  .field-label {
+    @apply block text-sm font-semibold text-ink;
+  }
+
+  .field-input {
+    @apply mt-1.5 block min-h-11 w-full rounded-lg border border-field-line bg-paper px-3.5 py-2.5 text-body focus:border-brand;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm font-medium text-danger;
+  }
+
+  .choice {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line bg-paper px-3.5 py-2 text-body hover:bg-canvas has-checked:border-brand has-checked:bg-notice;
+  }
+
+  .choice input {
+    @apply size-4 shrink-0 accent-brand;
+  }
+
+  .notice-warning {
+    @apply border-warning/40 bg-[#fbf5ea] text-[#6b4a10];
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .btn-danger {
+    @apply border-danger/40 text-danger hover:bg-[#fbeeed];
+  }
+
+  .step {
+    @apply flex min-h-11 items-center justify-center gap-3 rounded-lg px-2 py-2 text-sm text-muted lg:justify-start lg:px-3;
+  }
+
+  a.step:hover {
+    @apply bg-canvas text-ink;
+  }
+
+  .step-number {
+    @apply grid size-8 shrink-0 place-items-center rounded-full border border-line bg-paper text-xs font-semibold;
+  }
+
+  .step-current {
+    @apply bg-banner font-semibold text-ink;
+  }
+
+  .step-current .step-number {
+    @apply border-brand bg-brand text-white;
+  }
+
+  .step-done .step-number {
+    @apply border-brand/40 bg-notice text-brand;
+  }
+
+  .nav-link {
+    @apply flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 font-medium text-sidebar-ink transition-colors hover:bg-sidebar-active;
+  }
+
+  .nav-link[aria-current="page"] {
+    @apply bg-sidebar-active font-semibold text-white;
+  }
+
+  .icon {
+    @apply size-5 shrink-0 fill-none stroke-current;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* HTMX request indicators. The library's own injected styles are disabled
+     (htmx-config: includeIndicatorStyles=false), so they are defined here. */
+  .htmx-indicator {
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+  }
+
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    opacity: 1;
+  }
+
+  /* Text swapped while an HTMX request is pending (for example "Guardando…" on a disabled button). */
+  .when-busy {
+    display: none;
+  }
+
+  .htmx-request .when-busy {
+    display: inline;
+  }
+
+  .htmx-request .when-idle {
+    display: none;
+  }
+}

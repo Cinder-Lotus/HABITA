@@ -1,0 +1,103 @@
+{% comment %} One element on step 3: its saved evidence and its own upload form (SPEC-E3, section 15).
+   HTMX swaps the whole section after each operation; without JavaScript every form is an ordinary post. {% endcomment %}
+{% with element=section.element %}
+<section id="evidencias-elemento-{{ element.pk }}" class="rounded-lg border border-line" aria-labelledby="titulo-elemento-{{ element.pk }}">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3">
+    <h3 id="titulo-elemento-{{ element.pk }}" class="font-semibold text-ink">{{ section.type_label }} <span class="font-normal text-muted">· {{ element.location }}</span></h3>
+    <span class="badge border-line text-muted">{{ section.items|length }} de {{ section.limit }} evidencias</span>
+  </div>
+
+  <div class="grid gap-4 px-4 py-4">
+    {% if section.notice %}<p class="notice" role="status">{{ section.notice }}</p>{% endif %}
+    {% if section.alert %}<p class="notice notice-warning" role="alert">{{ section.alert }}</p>{% endif %}
+    {% if section.outcome %}
+    <div class="grid gap-3" data-upload-outcome tabindex="-1">
+      {% if section.outcome.message %}<p class="notice notice-warning" role="alert">{{ section.outcome.message }}</p>{% endif %}
+      {% if section.outcome.results %}
+      <p class="font-semibold text-ink">{{ section.outcome.summary }}</p>
+      {% if section.outcome.saved %}
+      <ul class="grid gap-1 text-sm">
+        {% for result in section.outcome.saved %}<li role="status" class="text-success">✓ «{{ result.original_name }}»: guardado.</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if section.outcome.rejected %}
+      <div class="notice notice-warning" data-rejected-files>
+        <div>
+          <p class="font-semibold">No se guardaron {{ section.outcome.rejected|length }} de los archivos enviados:</p>
+          <ul class="mt-1 grid gap-1">
+            {% for result in section.outcome.rejected %}<li role="alert">✗ «{{ result.original_name }}»: {{ result.message }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if section.items %}
+    <ul class="grid gap-4 sm:grid-cols-2">
+      {% for item in section.items %}
+      <li class="grid min-w-0 gap-3 rounded-lg border border-line p-3">
+        {% include "inspections/_evidence_media.html" %}
+        {% if editable %}
+        <form method="post" action="{% url 'inspections:evidence_describe' inspection.pk item.evidence.pk %}"
+              hx-post="{% url 'inspections:evidence_describe' inspection.pk item.evidence.pk %}" hx-target="#evidencias-elemento-{{ element.pk }}" hx-swap="outerHTML"
+              class="grid gap-2" novalidate>
+          {% csrf_token %}
+          {% include "components/form_field.html" with field=item.form.description %}
+          <p><button type="submit" class="btn">Guardar descripción<span class="sr-only"> de {{ item.name }}</span></button></p>
+        </form>
+        {% elif item.evidence.description %}
+        <p class="wrap-anywhere text-sm text-body">{{ item.evidence.description }}</p>
+        {% endif %}
+        <div class="flex flex-wrap gap-2">
+          <a class="btn" href="{% url 'inspections:evidence_download' inspection.pk item.evidence.pk %}">Descargar<span class="sr-only"> {{ item.name }}</span></a>
+          {% if editable %}
+          <form method="post" action="{% url 'inspections:evidence_remove' inspection.pk item.evidence.pk %}"
+                hx-post="{% url 'inspections:evidence_remove' inspection.pk item.evidence.pk %}" hx-target="#evidencias-elemento-{{ element.pk }}" hx-swap="outerHTML"
+                hx-confirm="¿Quitar esta evidencia del borrador?" hx-vals='{"confirmed": "1"}'>
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Quitar<span class="sr-only"> {{ item.name }}</span></button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-muted">Sin evidencias adjuntas.</p>
+    {% endif %}
+
+    {% if editable %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'inspections:evidence_add' inspection.pk element.pk %}"
+          hx-post="{% url 'inspections:evidence_add' inspection.pk element.pk %}" hx-encoding="multipart/form-data"
+          hx-target="#evidencias-elemento-{{ element.pk }}" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]"
+          class="grid gap-3 border-t border-line pt-4" data-evidence-upload>
+      {% csrf_token %}
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid min-w-0 gap-1">
+          <label for="{{ section.upload_form.files.id_for_label }}" class="text-sm font-semibold text-ink">{{ section.upload_form.files.label }}</label>
+          {{ section.upload_form.files }}
+        </div>
+        <div class="grid min-w-0 gap-1">
+          <label for="{{ section.upload_form.camera.id_for_label }}" class="text-sm font-semibold text-ink">{{ section.upload_form.camera.label }}</label>
+          {{ section.upload_form.camera }}
+        </div>
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-3" data-local-previews></ul>
+      <div class="grid gap-2 rounded-lg border border-line p-3 text-sm" role="status" hidden data-upload-status>
+        <p class="font-semibold text-ink" data-upload-status-text>Subiendo los archivos… No salgas de esta página.</p>
+        <progress class="w-full" max="100" data-upload-progress>Enviando…</progress>
+      </div>
+      <p class="notice notice-warning" role="alert" hidden data-network-error>No sabemos si los archivos se guardaron porque se interrumpió la conexión. Revisa la lista de evidencias guardadas antes de volver a intentarlo.</p>
+      <p>
+        <button type="submit" class="btn">
+          <span class="when-idle">Subir evidencias<span class="sr-only"> de {{ section.type_label }}, {{ element.location }}</span></span>
+          <span class="when-busy" role="status">Guardando…</span>
+        </button>
+      </p>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}

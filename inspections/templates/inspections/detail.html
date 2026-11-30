@@ -1,0 +1,42 @@
+{% extends "layouts/app_shell.html" %}
+{% load static %}
+{% block scripts %}<script src="{% static 'inspections/js/evidence.js' %}" defer></script>{% endblock %}
+{% block title %}{{ inspection.code }}{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <p class="eyebrow text-brand">Inspección de vivienda</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{{ inspection.code }}</h1>
+    <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+      {% if inspection.status == "submitted" %}
+      <span class="badge border-success/40 bg-notice text-success">Presentada</span>
+      <span>Presentada el {{ inspection.submitted_at|date:"j \d\e F \d\e Y, H:i"|lower }}</span>
+      {% else %}
+      <span class="badge border-warning/40 bg-[#fbf5ea] text-[#6b4a10]">Borrador</span>
+      <span>Guardado por última vez el {{ inspection.updated_at|date:"j \d\e F \d\e Y, H:i"|lower }}</span>
+      {% endif %}
+    </p>
+  </div>
+  {% if can_write %}<a href="{% url 'inspections:resume' inspection.pk %}" class="btn btn-primary print:hidden">Continuar el borrador</a>{% endif %}
+</header>
+<p class="mt-4 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink">Copia académica de demostración: sin validez oficial. HABITA es un prototipo académico; este registro no es un dictamen institucional.</p>
+
+{% if inspection.status == "draft" and not can_write %}
+<div class="notice mt-6" role="note">
+  <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+  <p>Solo lectura: tu cuenta no tiene habilitación técnica vigente para editar o presentar este borrador.</p>
+</div>
+{% endif %}
+
+{% if without_evidence_step %}
+<div class="notice mt-6" role="note">
+  <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+  <p>Esta inspección se presentó con el formulario {{ inspection.form_version }}, que no incluía el paso de evidencias.</p>
+</div>
+{% endif %}
+
+<section class="card mt-6 grid gap-5 p-5 sm:p-7" aria-labelledby="contenido-inspeccion">
+  <h2 id="contenido-inspeccion" class="text-xl font-semibold text-ink">Contenido de la inspección</h2>
+  {% include "inspections/_summary.html" %}
+</section>
+{% endblock %}

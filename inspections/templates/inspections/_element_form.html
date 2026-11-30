@@ -1,0 +1,57 @@
+{# Element form. Changing the type or condition redraws #element-dependent through HTMX; the form is submitted in place and also works as an ordinary form. #}
+<form id="element-form" method="post" action="{{ action }}" novalidate hx-post="{{ action }}" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
+  {% csrf_token %}
+  <div class="grid gap-6 px-5 py-6 sm:px-7">
+    {% include "components/error_summary.html" %}
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% include "components/form_field.html" with field=form.element_type %}
+      {% include "components/form_field.html" with field=form.condition %}
+    </div>
+
+    {% include "components/form_field.html" with field=form.location %}
+
+    <div id="element-dependent" class="grid gap-6">
+    {% if form.shows_damage_fields %}
+    {% include "components/form_field.html" with field=form.severity columns=True %}
+
+    <fieldset{% if form.findings.errors %} aria-describedby="id_findings_error"{% endif %}>
+      <legend class="field-label">{{ form.findings.label }}</legend>
+      {% if form.selected_type %}
+      <p class="mt-1 text-sm text-muted">Puedes marcar varios. Las opciones «Otro» requieren su detalle.</p>
+      <div class="mt-3 grid gap-5">
+        {% for group in form.finding_groups %}
+        <div>
+          <p class="text-sm font-semibold text-ink">{{ group.label }}</p>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            {% for box in group.boxes %}
+            <label for="{{ box.id_for_label }}" class="choice">{{ box.tag }}<span>{{ box.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+          <div class="mt-3">{% include "components/form_field.html" with field=group.detail %}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="mt-1 text-sm text-muted">Elige el tipo de elemento para ver sus daños y grietas.</p>
+      {% endif %}
+      {% if form.findings.errors %}<p id="id_findings_error" class="field-error">{{ form.findings.errors|join:" " }}</p>{% endif %}
+    </fieldset>
+    {% endif %}
+    </div>
+
+    {% include "components/form_field.html" with field=form.description %}
+
+    <p class="flex flex-wrap items-center gap-3 text-sm text-muted">
+      <button type="submit" name="refresh" value="1" class="btn">Actualizar opciones</button>
+      <span>Si cambiaste el tipo o el estado y no ves sus opciones.</span>
+    </p>
+  </div>
+  <div class="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <a href="{% url 'inspections:elements' inspection.pk %}" class="btn">Cancelar</a>
+    <button type="submit" class="btn btn-primary">
+      <span class="when-idle">Guardar elemento</span>
+      <span class="when-busy" role="status">Guardando…</span>
+    </button>
+  </div>
+</form>

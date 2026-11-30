@@ -1,0 +1,13 @@
+{# Flash messages after a redirect (for example "Paso guardado"). Shown once, announced politely. #}
+{% if messages %}
+<div class="mb-6 grid gap-3" role="status">
+  {% for message in messages %}
+  <p class="notice{% if message.level_tag == 'warning' or message.level_tag == 'error' %} notice-warning{% endif %}">
+    <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {% if message.level_tag == "success" %}<path d="m5 12.5 4.5 4.5L19 7.5"/>{% else %}<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>{% endif %}
+    </svg>
+    <span>{{ message }}</span>
+  </p>
+  {% endfor %}
+</div>
+{% endif %}

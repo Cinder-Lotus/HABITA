@@ -1,0 +1,58 @@
+{% comment %} Evaluated elements and the types not evaluated. HTMX swaps this block after a removal.
+   Read-only (review and detail), each element also shows its evidence. {% endcomment %}
+<div id="element-list" class="grid gap-5">
+  {% if alert %}<p class="notice notice-warning" role="alert">{{ alert }}</p>{% endif %}
+  {% if element_rows %}
+  <ul class="grid gap-3">
+    {% for row in element_rows %}
+    <li class="rounded-lg border border-line">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3">
+        <p class="font-semibold text-ink">{{ row.type_label }} <span class="font-normal text-muted">· {{ row.element.location }}</span></p>
+        <span class="badge {% if row.damaged %}border-danger/40 text-danger{% else %}border-success/40 text-success{% endif %}">{{ row.condition_label }}{% if row.severity_label %} · {{ row.severity_label }}{% endif %}</span>
+      </div>
+      <div class="grid gap-2 px-4 py-3 text-sm">
+        {% if row.findings %}
+        <ul class="list-disc pl-5">
+          {% for finding in row.findings %}<li>{{ finding.label }}{% if finding.detail %}: {{ finding.detail }}{% endif %}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <p class="wrap-anywhere text-body">{{ row.element.description }}</p>
+        {% if row.evidence_items %}
+        {% if editable %}
+        <p class="text-sm text-muted">{{ row.evidence_items|length }} evidencias adjuntas en el paso 3.</p>
+        {% else %}
+        <ul class="mt-2 grid gap-3 sm:grid-cols-3" aria-label="Evidencias de {{ row.type_label }}, {{ row.element.location }}">
+          {% for item in row.evidence_items %}
+          <li class="grid min-w-0 gap-2 rounded-lg border border-line p-2">
+            {% include "inspections/_evidence_media.html" %}
+            {% if item.evidence.description %}<p class="wrap-anywhere text-sm text-body">{{ item.evidence.description }}</p>{% endif %}
+            <a class="btn" href="{% url 'inspections:evidence_download' inspection.pk item.evidence.pk %}">Descargar<span class="sr-only"> {{ item.name }}</span></a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+        {% if editable %}
+        <div class="mt-1 flex flex-wrap gap-2">
+          <a href="{% url 'inspections:element_edit' inspection.pk row.element.pk %}" class="btn">Editar<span class="sr-only"> {{ row.type_label }}, {{ row.element.location }}</span></a>
+          <form method="post" action="{% url 'inspections:element_remove' inspection.pk row.element.pk %}"
+                hx-post="{% url 'inspections:element_remove' inspection.pk row.element.pk %}" hx-target="#element-list" hx-swap="outerHTML"
+                {% if row.evidence_items %}hx-confirm="¿Quitar este elemento, sus hallazgos y sus {{ row.evidence_items|length }} evidencias del borrador?" hx-vals='{"confirm_evidence_removal": "{{ row.evidence_items|length }}"}'{% else %}hx-confirm="¿Quitar este elemento y sus hallazgos del borrador?"{% endif %}>
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Quitar<span class="sr-only"> {{ row.type_label }}, {{ row.element.location }}</span></button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="rounded-lg border border-dashed border-field-line px-4 py-6 text-center text-muted">Aún no has añadido elementos. Si no observaste daños en ningún elemento, lo justificarás en el paso 5.</p>
+  {% endif %}
+
+  <div id="no-evaluados">
+    <p class="text-sm font-semibold text-ink">Elementos no evaluados</p>
+    <p class="mt-1 text-sm text-muted">{% if not_evaluated %}{{ not_evaluated|join:", " }}. La inspección no afirma nada sobre ellos.{% else %}Se evaluaron todos los tipos de elemento.{% endif %}</p>
+  </div>
+</div>

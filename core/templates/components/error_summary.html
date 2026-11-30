@@ -1,0 +1,13 @@
+{# Summary of a form's errors with links to each field, announced as an alert (SPEC-E2, section 12). #}
+{% if form.errors %}
+<div class="notice notice-warning" role="alert">
+  <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+  <div>
+    <p class="font-semibold">No se guardó: revisa {% if form.errors|length == 1 %}el campo marcado{% else %}los campos marcados{% endif %}.</p>
+    <ul class="mt-1 list-disc pl-5">
+      {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      {% for field in form %}{% if field.errors %}<li><a href="#{{ field.auto_id }}" class="underline">{{ field.label }}</a>: {{ field.errors|join:" " }}</li>{% endif %}{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}

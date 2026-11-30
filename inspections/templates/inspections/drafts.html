@@ -1,0 +1,48 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Mis borradores{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow text-brand">Inspecciones</p>
+    <h1 class="mt-1 text-3xl font-semibold tracking-tight text-ink">Mis borradores</h1>
+    <p class="mt-2 max-w-2xl text-muted">Inspecciones que empezaste y aún no has presentado. Solo tú puedes verlas.</p>
+  </div>
+  {% if can_write %}
+  <a href="{% url 'inspections:create' %}" class="btn btn-primary">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+    Nueva inspección
+  </a>
+  {% endif %}
+</div>
+
+{% if rows and not can_write %}
+<div class="notice mt-6" role="note">
+  <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+  <p>Tu cuenta no tiene habilitación técnica vigente: puedes consultar tus borradores, pero no editarlos ni presentarlos.</p>
+</div>
+{% endif %}
+
+{% if rows %}
+<ul class="mt-6 grid gap-3">
+  {% for row in rows %}
+  <li class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <p class="font-semibold text-ink">{{ row.inspection.code }}</p>
+      <p class="mt-0.5 wrap-anywhere text-body">{{ row.address }}</p>
+      <p class="mt-1 text-sm text-muted">Última modificación: {{ row.inspection.updated_at|date:"j \d\e F \d\e Y, H:i"|lower }} · Paso {{ row.inspection.last_completed_step }} de {{ total_steps }} guardado</p>
+    </div>
+    {% if can_write %}
+    <a href="{% url 'inspections:resume' row.inspection.pk %}" class="btn shrink-0">Continuar<span class="sr-only"> {{ row.inspection.code }}</span></a>
+    {% else %}
+    <a href="{% url 'inspections:detail' row.inspection.pk %}" class="btn shrink-0">Ver<span class="sr-only"> {{ row.inspection.code }}</span></a>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="card mt-6 px-6 py-10 text-center">
+  <h2 class="text-lg font-semibold text-ink">No tienes borradores</h2>
+  <p class="mt-1 text-muted">{% if can_write %}Empieza una inspección nueva; se guardará como borrador desde el primer paso.{% else %}Cuando tengas inspecciones en curso aparecerán aquí.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

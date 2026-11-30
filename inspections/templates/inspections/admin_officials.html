@@ -1,0 +1,24 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Funcionarios{% endblock %}
+{% block content %}
+{% include "inspections/_admin_header.html" with title="Funcionarios" intro="Cuentas con rol de funcionario o con inspecciones presentadas, y su número de presentadas." %}
+<div class="card mt-6 overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="border-b border-line bg-canvas text-muted">
+      <tr><th scope="col" class="px-4 py-3">Nombre</th><th scope="col" class="px-4 py-3">ID institucional</th><th scope="col" class="px-4 py-3">Estado</th><th scope="col" class="px-4 py-3">Presentadas</th></tr>
+    </thead>
+    <tbody>
+      {% for official in officials %}
+      <tr class="border-b border-line">
+        <th scope="row" class="px-4 py-3 font-semibold text-ink"><a href="{% url 'inspections:admin_official_reports' official.pk %}" class="wrap-anywhere underline">{{ official.get_full_name }}</a></th>
+        <td class="px-4 py-3 text-body">{{ official.institutional_id }}</td>
+        <td class="px-4 py-3 text-body">{% if official.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+        <td id="presentadas-{{ official.pk }}" class="px-4 py-3 text-body">{{ official.submitted_total }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="px-4 py-6 text-center text-muted">No hay funcionarios.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

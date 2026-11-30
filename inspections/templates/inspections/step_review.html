@@ -1,0 +1,35 @@
+{% extends "inspections/step_base.html" %}
+{% load static %}
+{% block scripts %}<script src="{% static 'inspections/js/evidence.js' %}" defer></script>{% endblock %}
+{% block step_title %}Revisión y presentación{% endblock %}
+{% block step_intro %}<p class="mt-1 text-sm text-muted">Revisa lo guardado. Para corregir algo, vuelve al paso correspondiente.</p>{% endblock %}
+{% block step %}
+<div class="grid gap-5 px-5 py-6 sm:px-7">
+  {% include "components/error_summary.html" %}
+  {% if problems %}
+  <div id="pendientes" class="notice notice-warning" role="note">
+    <svg class="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <div>
+      <p class="font-semibold">Falta completar antes de presentar:</p>
+      <ul class="mt-1 grid gap-1">
+        {% for problem in problems %}
+        <li>{{ problem.message }} <a href="{{ problem.url }}" class="font-semibold underline">Ir al paso {{ problem.step }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+  {% include "inspections/_summary.html" %}
+</div>
+<form method="post" action="{{ action }}" novalidate>
+  {% csrf_token %}
+  <div class="grid gap-2 border-t border-line px-5 py-5 sm:px-7">
+    <label for="{{ form.confirmed.id_for_label }}" class="choice">{{ form.confirmed }}<span>{{ form.confirmed.label }}</span></label>
+    {% if form.confirmed.errors %}<p id="id_confirmed_error" class="field-error">{{ form.confirmed.errors|join:" " }}</p>{% endif %}
+  </div>
+  <div class="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <p class="text-sm text-muted">Al presentarla, la inspección queda registrada con tu autoría y ya no se puede modificar.</p>
+    <button type="submit" class="btn btn-primary">Presentar inspección</button>
+  </div>
+</form>
+{% endblock %}

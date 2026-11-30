@@ -1,0 +1,16 @@
+{% extends "inspections/step_base.html" %}
+{% block step_title %}Elementos evaluados{% endblock %}
+{% block step_intro %}{% include "inspections/_catalog_notice.html" %}{% endblock %}
+{% block step %}
+<div class="grid gap-5 px-5 py-6 sm:px-7">
+  <p><a href="{% url 'inspections:element_add' inspection.pk %}" class="btn">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+    Añadir elemento
+  </a></p>
+  {% include "inspections/_element_list.html" with editable=True %}
+</div>
+<form method="post" action="{% url 'inspections:elements' inspection.pk %}">
+  {% csrf_token %}
+  {% include "inspections/_step_actions.html" with label="Continuar al paso 3" %}
+</form>
+{% endblock %}
